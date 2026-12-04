@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA Lab · Ticket desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.65 system-ui,sans-serif;background:#f2f5f8;color:#162b43}main{max-width:760px;margin:5vh auto;padding:32px}header{border-bottom:1px solid #ccd5df;margin-bottom:32px;padding-bottom:20px}small{color:#4e6177}h1{font-size:38px;margin:0}h2{font-size:25px}label{display:block;margin-top:20px}input{width:100%;padding:12px;border:1px solid #a5b1c2;border-radius:5px;font:inherit}button{padding:12px 22px;margin-top:20px;background:#163d63;color:white;border:0;border-radius:5px;font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #e67e32;outline-offset:3px}[hidden]{display:none!important}.error{color:#a32c28}.status{color:#23633b}li{padding:12px;border-bottom:1px solid #ccd5df;overflow-wrap:anywhere}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.row button{margin:0}footer{margin-top:35px;border-top:1px solid #ccd5df;padding-top:20px;font-size:14px}code{font-size:15px}
+</style>
+<main>
+<header><small>ROBOT FRAMEWORK · LOCAL PRACTICE APP</small><h1>QA Lab / Ticket desk</h1></header>
+<section data-testid="login-panel">
+<h2>Sign in</h2>
+<p>Training account: <code>qa@example.test</code> / <code>RobotQA123!</code></p>
+<form id="login-form" novalidate>
+<label for="email">Email</label><input id="email" data-testid="login-email" autocomplete="username">
+<label for="password">Password</label><input id="password" type="password" data-testid="login-password" autocomplete="current-password">
+<button data-testid="login-submit">Sign in</button>
+<p class="error" data-testid="login-error" role="alert" hidden></p>
+</form></section>
+<section data-testid="dashboard" hidden>
+<div class="row"><h2 data-testid="welcome">Welcome, QA</h2><button data-testid="logout" type="button">Sign out</button></div>
+<form id="ticket-form" novalidate>
+<label for="title">Ticket title (1–80 characters after trimming)</label><input id="title" data-testid="ticket-title">
+<button data-testid="ticket-submit">Create ticket</button>
+<p class="error" data-testid="ticket-error" role="alert" hidden></p>
+<p class="status" data-testid="ticket-status" role="status" hidden></p>
+</form>
+<h2>Tickets</h2><ul data-testid="ticket-list"></ul>
+</section>
+<footer>Local teaching app. All accounts and tickets are synthetic. Restart the server to clear data.</footer>
+</main>
+<script>
+let token='';
+const el=name=>document.querySelector(`[data-testid="${name}"]`);
+async function api(path,method='GET',data){
+ const response=await fetch(path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(data!==undefined?{body:JSON.stringify(data)}:{})});
+ const body=await response.json();
+ if(!response.ok) throw new Error(body.error||'Request failed');
+ return body;
+}
+function message(name,text){el(name).textContent=text;el(name).hidden=!text;}
+function render(tickets){el('ticket-list').replaceChildren(...tickets.map(t=>{const li=document.createElement('li');li.dataset.testid='ticket-row';li.textContent=`#${t.id} · ${t.title} · ${t.status}`;return li;}));}
+document.getElementById('login-form').addEventListener('submit',async event=>{
+ event.preventDefault();message('login-error','');
+ try{const body=await api('/api/login','POST',{email:el('login-email').value.trim(),password:el('login-password').value});token=body.token;render(await api('/api/tickets'));el('login-panel').hidden=true;el('dashboard').hidden=false;el('ticket-title').focus();}
+ catch(error){message('login-error',error.message);}
+});
+document.getElementById('ticket-form').addEventListener('submit',async event=>{
+ event.preventDefault();message('ticket-error','');message('ticket-status','');
+ try{await api('/api/tickets','POST',{title:el('ticket-title').value});render(await api('/api/tickets'));el('ticket-title').value='';message('ticket-status','Ticket created');}
+ catch(error){message('ticket-error',error.message);}
+});
+el('logout').addEventListener('click',async()=>{
+ try{await api('/api/logout','POST',{});token='';el('dashboard').hidden=true;el('login-panel').hidden=false;document.getElementById('login-form').reset();message('login-error','');message('ticket-error','');message('ticket-status','');}
+ catch(error){message('ticket-error',error.message);}
+});
+</script>
+</html>

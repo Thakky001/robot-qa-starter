@@ -1,0 +1,30 @@
+name: Robot QA lab
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Start demo and wait until ready
+        run: |
+          python demo/server.py > demo-server.log 2>&1 &
+          python demo/wait_ready.py
+      - name: Run tests
+        run: python -m robot --variable BROWSER:headlesschrome --outputdir results tests
+      - name: Upload evidence even when a test fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robot-results
+          path: |
+            results/
+            demo-server.log
+          retention-days: 7

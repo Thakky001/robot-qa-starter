@@ -1,0 +1,6 @@
+"""Synthetic training data only. CLI --variable overrides these defaults."""
+BASE_URL = "http://127.0.0.1:8271"
+BROWSER = "chrome"
+DEMO_USER = "qa@example.test"
+DEMO_PASSWORD = "RobotQA123!"
+WAIT = "5s"
