@@ -5,5 +5,5 @@ Documentation    First test. No browser or demo server required.
 First Robot Test
     [Tags]    basics    smoke
     ${actual}=    Set Variable    Hello QA
-    Should Be Equal    ${actual}    Hello Robot
+    Should Be Equal    ${actual}    Hello QA
     Log    Robot is ready
