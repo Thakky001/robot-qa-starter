@@ -85,3 +85,4 @@ workflow เริ่ม server, รอ health check, รัน headless Chrome 
 requirements-lock.txt จาก environment ใหม่ด้วย python -m pip freeze > requirements-lock.txt
 
 ตรวจบทเรียน/แพ็กเกจ: 1 ธันวาคม 2026
+"# robot-qa-starter" 
