@@ -75,7 +75,7 @@ pipeline {
                 del /F /Q server.pid >nul 2>&1
                 goto :eof
             '''
-            archiveArtifacts artifacts: 'results/**, server*.log', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'results/**, server*.log, **/*.html, **/*.png', allowEmptyArchive: true
         }
     }
 }
