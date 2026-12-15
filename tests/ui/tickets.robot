@@ -69,6 +69,6 @@ TC-UI-03 Over-Limit 81-Character Title Is Rejected
     ${before}=    Get Element Count    css:[data-testid="ticket-row"]
     ${title}=    Evaluate    "A" * 81
     Create Ticket    ${title}
-    Wait Until Element Contains    css:[data-testid="ticket-error"]    Title must be 80 characters or less
+    Wait Until Element Contains    css:[data-testid="ticket-error"]    Title must be 80 characters or fewer
     ${after}=    Get Element Count    css:[data-testid="ticket-row"]
     Should Be Equal As Integers    ${after}    ${before}
