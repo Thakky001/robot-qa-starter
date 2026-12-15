@@ -31,8 +31,8 @@
 
 ### Green run
 
-- Commit: `<commit-sha>`
-- Local: `headlesschrome`, 17/17 passed, report: `C:\qa-evidence\local-headless\report.html`
+- Commit: `2467b69` (ci: run UI tests headless and keep comparable reports)
+- Local: `headlesschrome`, 17/17 passed (2026-12-15 11:12), report: `C:\qa-evidence\local-headless\report.html`
 - CI: build `#<green-build>`, `headlesschrome`, 17/17 passed
 - Artifact: `http://localhost:8080/job/robot-qa-demo/<green-build>/artifact/results/combined/report.html`
 - Match: yes
@@ -52,6 +52,15 @@
 - Local: `headlesschrome`, 17/17 passed
 - CI: build `#<revert-build>`, `headlesschrome`, 17/17 passed
 - Match: yes
+
+## ลำดับการรันหลังแก้ไข
+
+1. Jenkins → `Build with Parameters` → เลือก `BROWSER = headlesschrome`
+2. ตรวจ console ว่ามี `-v BROWSER:headlesschrome` และ `COMBINED TOTAL: pass=17 fail=0 skip=0`
+3. เก็บเลข build และ artifact ไว้ในช่อง `<green-build>`
+4. ทำ red commit (แก้ expected ของ `TC-UI-03`) แล้ว build อีกครั้ง → ต้องได้ `pass=16 fail=1`
+5. รัน local บน red commit เดียวกัน → ต้องได้ 16/17 fail เคสเดียวกัน
+6. revert แล้ว build อีกครั้ง → กลับมา 17/17
 
 ## ตารางสรุป
 
