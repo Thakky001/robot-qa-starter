@@ -32,7 +32,7 @@
 ### Green run
 
 - Commit: `2467b69` (ci: run UI tests headless and keep comparable reports)
-- Local: `headlesschrome`, 17/17 passed (2026-12-15 11:12), report: `C:\qa-evidence\local-headless\report.html`
+- Local: `headlesschrome`, 17/17 passed (2026-12-15 11:25, commit `bc05e03`), report: `C:\qa-evidence\local-headless\report.html`
 - CI: build `#<green-build>`, `headlesschrome`, 17/17 passed
 - Artifact: `http://localhost:8080/job/robot-qa-demo/<green-build>/artifact/results/combined/report.html`
 - Match: yes
