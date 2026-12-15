@@ -1,11 +1,16 @@
 pipeline {
     agent any
 
+    options {
+        timeout(time: 20, unit: 'MINUTES')
+        disableConcurrentBuilds()
+    }
+
     parameters {
         choice(
             name: 'BROWSER',
-            choices: ['chrome', 'headlesschrome', 'edge', 'headlessedge'],
-            description: 'เลือกเบราว์เซอร์สำหรับรัน UI Tests (chrome = เปิดหน้าต่างให้เห็นบนจอ)'
+            choices: ['headlesschrome', 'chrome', 'headlessedge', 'edge'],
+            description: 'เลือกเบราว์เซอร์สำหรับรัน UI Tests (headlesschrome = ใช้ใน CI)'
         )
     }
 
@@ -48,7 +53,7 @@ pipeline {
 
         stage('5. UI Tests') {
             steps {
-                bat ".venv\\Scripts\\robot.exe -d results\\ui -v BROWSER:${params.BROWSER} tests\\ui"
+                bat ".venv\\Scripts\\robot.exe -d results\\ui -v BROWSER:${params.BROWSER ?: 'headlesschrome'} tests\\ui"
             }
         }
     }
@@ -61,7 +66,8 @@ pipeline {
                     set /p SERVER_PID=<server.pid
                     call :kill_server
                 )
-                powershell -NoProfile -Command "$files = Get-ChildItem -Path 'results\\*\\output.xml' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }; if ($files) { & '.venv\\Scripts\\rebot.exe' --nostatusrc --outputdir 'results\\combined' $files }"
+                powershell -NoProfile -Command "$files = Get-ChildItem -Path 'results\\*\\output.xml' -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }; if ($files) { & '.venv\\Scripts\\rebot.exe' --nostatusrc --outputdir 'results\\combined' --output 'output.xml' $files }"
+                if exist results\\combined\\output.xml .venv\\Scripts\\python.exe scripts\\summarize_results.py
                 goto :eof
 
                 :kill_server
