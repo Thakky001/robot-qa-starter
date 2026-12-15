@@ -27,48 +27,55 @@
 
 ## หลักฐานหลังแก้ไข
 
-> อัปเดตเลข build และ URL หลังรันจริงบน Jenkins
-
 ### Green run
 
-- Commit: `2467b69` (ci: run UI tests headless and keep comparable reports)
-- Local: `headlesschrome`, 17/17 passed (2026-12-15 11:25, commit `bc05e03`), report: `C:\qa-evidence\local-headless\report.html`
-- CI: build `#<green-build>`, `headlesschrome`, 17/17 passed
-- Artifact: `http://localhost:8080/job/robot-qa-demo/<green-build>/artifact/results/combined/report.html`
+- Commit: `eb58954` (latest `main`; Jenkinsfile change อยู่ใน `2467b69`)
+- Local: `headlesschrome`, 17/17 passed (2026-12-15 11:25), report: `C:\qa-evidence\local-headless\report.html`
+- CI: build **#7**, `headlesschrome`, 17/17 passed
+- Console: `COMBINED TOTAL: pass=17 fail=0 skip=0`
+- Artifact: `http://localhost:8080/job/robot-qa-demo/7/artifact/results/combined/report.html`
+- Combined XML: `http://localhost:8080/job/robot-qa-demo/7/artifact/results/combined/output.xml`
 - Match: yes
 
 ### Red run (intentional assertion failure)
 
-- Commit: `<red-commit-sha>`
+- Commit: `41c3084`
 - การแก้: เปลี่ยน expected ของ `TC-UI-03` จาก `Title must be 80 characters or fewer` เป็น `Title must be 80 characters or less`
-- Local: `headlesschrome`, 16/17 passed, failed: `TC-UI-03 Over-Limit 81-Character Title Is Rejected`
-- CI: build `#<red-build>`, `headlesschrome`, 16/17 passed, failed test เดียวกัน
-- Artifact: `http://localhost:8080/job/robot-qa-demo/<red-build>/artifact/results/ui/report.html`
+- Local: `headlesschrome`, 16/17 passed (2026-12-15 11:28), failed: `TC-UI-03 Over-Limit 81-Character Title Is Rejected`
+- Local report: `C:\qa-evidence\local-red\report.html`
+- CI: build **#8**, `headlesschrome`, 16/17 passed, failed test เดียวกัน
+- Console: `COMBINED TOTAL: pass=16 fail=1 skip=0`
+- Failed test: `Api & Basics & Ui.Ui.Tickets.TC-UI-03 Over-Limit 81-Character Title Is Rejected`
+- Artifact: `http://localhost:8080/job/robot-qa-demo/8/artifact/results/ui/report.html`
+- Combined XML: `http://localhost:8080/job/robot-qa-demo/8/artifact/results/combined/output.xml`
 - Match: yes
 
 ### Revert run
 
-- Commit: `<revert-commit-sha>`
-- Local: `headlesschrome`, 17/17 passed
-- CI: build `#<revert-build>`, `headlesschrome`, 17/17 passed
+- Commit: `3b8c0c7`
+- Local: `headlesschrome`, 17/17 passed (2026-12-15 11:31), report: `C:\qa-evidence\local-headless\report.html`
+- CI: build **#9**, `headlesschrome`, 17/17 passed
+- Console: `COMBINED TOTAL: pass=17 fail=0 skip=0`
+- Artifact: `http://localhost:8080/job/robot-qa-demo/9/artifact/results/combined/report.html`
+- Combined XML: `http://localhost:8080/job/robot-qa-demo/9/artifact/results/combined/output.xml`
 - Match: yes
 
-## ลำดับการรันหลังแก้ไข
+## ลำดับที่รันจริง
 
-1. Jenkins → `Build with Parameters` → เลือก `BROWSER = headlesschrome`
-2. ตรวจ console ว่ามี `-v BROWSER:headlesschrome` และ `COMBINED TOTAL: pass=17 fail=0 skip=0`
-3. เก็บเลข build และ artifact ไว้ในช่อง `<green-build>`
-4. ทำ red commit (แก้ expected ของ `TC-UI-03`) แล้ว build อีกครั้ง → ต้องได้ `pass=16 fail=1`
-5. รัน local บน red commit เดียวกัน → ต้องได้ 16/17 fail เคสเดียวกัน
-6. revert แล้ว build อีกครั้ง → กลับมา 17/17
+1. แก้ Jenkinsfile ให้ default เป็น `headlesschrome` + `rebot --output` + summary script
+2. build **#7** → เขียว 17/17, local headless 17/17
+3. แก้ expected ของ `TC-UI-03` เป็น `less` (commit `41c3084`)
+4. รัน local → 16/17, build **#8** → แดง 16/17 fail `TC-UI-03` และ artifact ครบ
+5. revert กลับเป็น `fewer` (commit `3b8c0c7`)
+6. รัน local → 17/17, build **#9** → เขียว 17/17
 
 ## ตารางสรุป
 
 | สถานะ | Local (headlesschrome) | CI (headlesschrome) | Match |
 |---|---|---|---|
-| Green commit | 17/17 | build #<green-build>: 17/17 | yes |
-| Red commit | 16/17, fail TC-UI-03 | build #<red-build>: 16/17, fail TC-UI-03 | yes |
-| หลัง revert | 17/17 | build #<revert-build>: 17/17 | yes |
+| Green run | 17/17 (11:25) | build #7: 17/17 | yes |
+| Red run | 16/17, fail TC-UI-03 (11:28) | build #8: 16/17, fail TC-UI-03 | yes |
+| หลัง revert | 17/17 (11:31) | build #9: 17/17 | yes |
 
 ## วิธีรัน local
 
